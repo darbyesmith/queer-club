@@ -1,10 +1,12 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { useMemberCount } from '../lib/useMemberCount'
 import { DirectoryPreviewSection } from '../components/DirectoryPreviewSection'
 import { GlobeHero } from '../components/GlobeHero'
 
 export function Landing() {
   const { user, loading } = useAuth()
+  const memberCount = useMemberCount()
   if (!loading && user) return <Navigate to="/directory" replace />
 
   return (
@@ -40,7 +42,10 @@ export function Landing() {
           </Link>
         </div>
 
-        <p className="mt-4 text-xs text-muted">Free to join · Made for queer connection</p>
+        <p className="mt-4 text-xs text-muted">
+          {memberCount ? `${memberCount.toLocaleString()} ${memberCount === 1 ? "member" : "members"} and counting · ` : ""}
+          Free to join
+        </p>
       </div>
 
       <DirectoryPreviewSection />

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import type { MemberStatus } from '../types'
 
 interface SignUpResult {
   error: string | null
@@ -11,6 +12,10 @@ interface AuthContextValue {
   session: Session | null
   user: User | null
   loading: boolean
+  status: MemberStatus | null
+  isAdmin: boolean
+  accessLoading: boolean
+  refreshAccess: () => Promise<void>
   signUpWithEmail: (email: string, password: string, name: string) => Promise<SignUpResult>
   signInWithEmail: (email: string, password: string) => Promise<string | null>
   signInWithGoogle: (redirectPath?: string) => Promise<string | null>
@@ -37,26 +42,66 @@ async function ensureProfile(user: User) {
   await supabase.from('profiles').insert({ id: user.id, name })
 }
 
+interface Access {
+  status: MemberStatus | null
+  isAdmin: boolean
+}
+
+async function fetchAccess(userId: string): Promise<Access> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('status,is_admin')
+    .eq('id', userId)
+    .maybeSingle()
+  const row = data as { status: MemberStatus; is_admin: boolean } | null
+  return { status: row?.status ?? null, isAdmin: row?.is_admin ?? false }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState<(Access & { forUser: string }) | null>(null)
+  const userId = session?.user?.id ?? null
+
+  // Access only counts once it has been loaded for the current user, so
+  // "not loaded yet" is never mistaken for "not approved".
+  const accessLoading = userId !== null && loaded?.forUser !== userId
+  const access: Access =
+    userId !== null && loaded?.forUser === userId
+      ? { status: loaded.status, isAdmin: loaded.isAdmin }
+      : { status: null, isAdmin: false }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
-      if (data.session?.user) ensureProfile(data.session.user)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)
-      if (event === 'SIGNED_IN' && newSession?.user) {
-        ensureProfile(newSession.user)
-      }
     })
 
     return () => listener.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    const user = session?.user
+    if (!user) return
+    let cancelled = false
+    ensureProfile(user)
+      .then(() => fetchAccess(user.id))
+      .then((next) => {
+        if (!cancelled) setLoaded({ ...next, forUser: user.id })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  async function refreshAccess() {
+    if (!userId) return
+    setLoaded({ ...(await fetchAccess(userId)), forUser: userId })
+  }
 
   async function signUpWithEmail(
     email: string,
@@ -94,6 +139,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     user: session?.user ?? null,
     loading,
+    status: access.status,
+    isAdmin: access.isAdmin,
+    accessLoading,
+    refreshAccess,
     signUpWithEmail,
     signInWithEmail,
     signInWithGoogle,

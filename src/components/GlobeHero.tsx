@@ -58,19 +58,13 @@ export function GlobeHero() {
   }, [])
 
   useEffect(() => {
-    supabase
-      .from('profiles')
-      .select('city')
-      .not('city', 'is', null)
-      .then(({ data }) => {
-        const counts = new Map<string, number>()
-        for (const row of (data as { city: string }[]) ?? []) {
-          counts.set(row.city, (counts.get(row.city) ?? 0) + 1)
-        }
-        const sorted = Array.from(counts, ([city, count]) => ({ city, count }))
-          .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
-        setCities(sorted)
-      })
+    supabase.rpc('city_counts').then(({ data }) => {
+      const rows = (data as { city: string; members: number }[] | null) ?? []
+      const sorted = rows
+        .map((r) => ({ city: r.city, count: r.members }))
+        .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
+      setCities(sorted)
+    })
   }, [])
 
   const points = useMemo(() => scatter(cities.length, width), [cities.length, width])

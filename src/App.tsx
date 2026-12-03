@@ -7,6 +7,7 @@ import { Directory } from './pages/Directory'
 import { ProfilePage } from './pages/Profile'
 import { Messages } from './pages/Messages'
 import { MemberProfile } from './pages/MemberProfile'
+import { Admin } from './pages/Admin'
 
 function App() {
   return (
@@ -28,8 +29,16 @@ function App() {
         <Route
           path="/messages"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute requireApproved>
               <Messages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requireAdmin>
+              <Admin />
             </ProtectedRoute>
           }
         />

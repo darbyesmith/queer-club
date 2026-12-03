@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { Logo } from './Logo'
 
 export function Navbar() {
-  const { user, signOut } = useAuth()
+  const { user, signOut, isAdmin } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -27,6 +27,14 @@ export function Navbar() {
         <nav className="hidden items-center gap-3 text-sm sm:flex">
           {user ? (
             <>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="rounded-full px-3 py-1.5 text-pink-300 transition hover:text-pink-200"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 to="/directory"
                 className="rounded-full px-3 py-1.5 text-muted transition hover:text-fg"
@@ -95,6 +103,15 @@ export function Navbar() {
 
       {user && menuOpen && (
         <nav className="flex flex-col gap-1 border-t border-white/10 px-4 py-3 text-sm sm:hidden">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3 py-2 text-pink-300 transition hover:bg-white/5"
+            >
+              Admin
+            </Link>
+          )}
           <Link
             to="/directory"
             onClick={() => setMenuOpen(false)}

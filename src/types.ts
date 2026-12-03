@@ -1,3 +1,5 @@
+export type MemberStatus = 'pending' | 'approved' | 'declined'
+
 export interface Profile {
   id: string
   name: string
@@ -14,6 +16,8 @@ export interface Profile {
   social_handle: string | null
   about: string | null
   interests: string[] | null
+  status: MemberStatus
+  is_admin: boolean
   photo_url: string | null
   photos: string[] | null
   video_url: string | null

@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { formatHeight, HEIGHT_OPTIONS } from '../lib/height'
 import { PhotoCarousel } from '../components/PhotoCarousel'
 import { TagSelect } from '../components/TagSelect'
+import { useMemberCount } from '../lib/useMemberCount'
+import { PendingApproval } from '../components/PendingApproval'
 import type { Profile } from '../types'
 
 export function Directory() {
-  const { user } = useAuth()
+  const { user, status, accessLoading } = useAuth()
+  const totalMembers = useMemberCount()
   const [searchParams] = useSearchParams()
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [messagedIds, setMessagedIds] = useState<Set<string>>(new Set())
@@ -116,12 +119,23 @@ export function Directory() {
     setInterests([])
   }
 
+  if (user && accessLoading) {
+    return <div className="flex min-h-[60vh] items-center justify-center text-muted">Loading…</div>
+  }
+  if (user && status !== 'approved') return <PendingApproval />
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Member directory</h1>
         <p className="text-sm text-muted">
-          {loading ? 'Loading…' : `${filtered.length} of ${profiles.length} members`}
+          {loading
+            ? 'Loading…'
+            : totalMembers !== null && totalMembers > profiles.length
+              ? profiles.length === 0
+                ? `${totalMembers.toLocaleString()} ${totalMembers === 1 ? "member" : "members"} in the club`
+                : `${filtered.length} shown · ${totalMembers.toLocaleString()} ${totalMembers === 1 ? "member" : "members"} in the club`
+              : `${filtered.length} of ${profiles.length} members`}
         </p>
       </div>
 
@@ -242,7 +256,24 @@ export function Directory() {
       </div>
 
       {!loading && filtered.length === 0 && (
-        <p className="text-center text-muted">No members match those filters yet.</p>
+        <div className="text-center text-muted">
+          {!user && profiles.length === 0 && totalMembers ? (
+            <>
+              <p>
+                {totalMembers.toLocaleString()} {totalMembers === 1 ? "member has" : "members have"} joined.
+                Sign up to see who you match with.
+              </p>
+              <Link
+                to="/join"
+                className="glow mt-4 inline-block rounded-xl bg-gradient-to-r from-pink-500 to-violet-500 px-6 py-3 font-semibold text-white transition hover:opacity-90"
+              >
+                Become a member →
+              </Link>
+            </>
+          ) : (
+            <p>No members match those filters yet.</p>
+          )}
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

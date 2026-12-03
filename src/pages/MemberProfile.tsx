@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { formatHeight } from '../lib/height'
 import { PhotoCarousel } from '../components/PhotoCarousel'
+import { SafetyActions } from '../components/SafetyActions'
 import type { Profile } from '../types'
 
 export function MemberProfile() {
@@ -119,6 +120,15 @@ export function MemberProfile() {
             >
               Message
             </button>
+          )}
+
+          {!isSelf && user && (
+            <SafetyActions
+              memberId={profile.id}
+              memberName={profile.name}
+              onBlocked={() => navigate('/directory')}
+              className="mt-4 flex justify-center"
+            />
           )}
         </div>
       </div>

@@ -8,10 +8,12 @@ A members-only community directory for queer people to find friends, dates, and 
 
 - **Auth:** email/password and Google sign-in via Supabase Auth.
 - **Member approval:** new sign-ups start as pending and can only complete their profile. An admin page lets the owner approve or decline each one, and the database (not just the UI) blocks pending members from viewing profiles or sending messages.
+- **Safety:** members can report and block each other. Blocks are enforced by row-level security in both directions (profiles and conversations disappear for both people), reports go to a private admin queue with an optional message excerpt, and anyone can permanently delete their account, photos and messages from their profile.
 - **Profiles:** up to 5 photos plus an optional video (Supabase Storage), demographics, and an interests picker where members can pick existing interests or create new ones.
 - **Directory:** search plus filters for country, city, age, height, relationship status, and interests (multi-select). Cards have swipeable photo carousels.
 - **Visibility rules enforced in the database:** a member's profile is only returned to viewers whose identity matches who the member is interested in, using Postgres row-level security rather than client-side hiding.
 - **Messaging:** direct messages between members, unread indicators, and favorited conversations pinned to the top.
+- **Installable:** a web app manifest and icons let members add it to their home screen and open it like an app.
 - **Landing page:** an animated globe with one dot per city that has members, sized by member count. Tapping a dot shows the city and links to the directory filtered to it.
 
 ## Tech stack
@@ -51,12 +53,13 @@ Other scripts: `npm run build` (type-check and build), `npm run lint`.
 
 ```
 src/
-  pages/        Landing, Join, Directory, MemberProfile, Profile, Messages
-  components/   GlobeHero, Logo, PhotoCarousel, TagSelect, Navbar, ProtectedRoute
+  pages/        Landing, Join, Directory, MemberProfile, Profile, Messages, Admin
+  components/   GlobeHero, Logo, PhotoCarousel, TagSelect, SafetyActions, AccountSafety, Navbar, ProtectedRoute
   contexts/     AuthContext (Supabase auth state and actions)
   lib/          Supabase client, height helpers
 supabase/
   schema.sql    Tables, row-level security policies, storage bucket
+  *-migration.sql  One-off upgrades for an already-running database
 ```
 
 ## Known gaps and next steps
@@ -64,4 +67,5 @@ supabase/
 - No automated tests yet. Core flows (auth, visibility rules, messaging) were verified manually and with ad-hoc browser tests.
 - The directory loads all visible profiles and filters in the browser. That's fine at this size, but it needs server-side filtering and pagination before the member count grows.
 - Messages refresh on load rather than in real time. Supabase Realtime would be the natural upgrade.
-- No moderation, blocking, or reporting tools yet, which a real community product would need before launch.
+- Moderation is minimal: an admin can remove a reported member, but there is no appeal flow, audit trail, or automated filtering yet.
+- Not yet in the App Store: that needs a native wrapper (for example Capacitor), Sign in with Apple, and a published privacy policy and terms.

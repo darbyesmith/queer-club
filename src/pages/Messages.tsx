@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
+import { SafetyActions } from '../components/SafetyActions'
 import type { Message, Profile } from '../types'
 
 export function Messages() {
@@ -169,6 +170,15 @@ export function Messages() {
     setReply('')
   }
 
+  function handleBlocked(partnerId: string) {
+    // The database now hides this person's messages; mirror that locally.
+    setMessages((prev) =>
+      prev.filter((m) => m.sender_id !== partnerId && m.recipient_id !== partnerId)
+    )
+    setSelectedId(null)
+    setSearchParams({})
+  }
+
   function selectConversation(partnerId: string) {
     setSelectedId(partnerId)
     setSearchParams(partnerId === toParam ? { to: partnerId } : {})
@@ -273,18 +283,26 @@ export function Messages() {
           <div className="flex max-h-[70vh] flex-col">
             {selectedId ? (
               <>
-                <Link
-                  to={`/members/${selectedId}`}
-                  className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-3 transition hover:bg-white/5"
-                >
-                  <div>
-                    <div className="font-medium">{selectedProfile?.name ?? 'Member'}</div>
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
+                  <Link to={`/members/${selectedId}`} className="min-w-0 transition hover:opacity-80">
+                    <div className="truncate font-medium">{selectedProfile?.name ?? 'Member'}</div>
                     {selectedProfile?.city && (
                       <div className="text-xs text-muted">{selectedProfile.city}</div>
                     )}
-                  </div>
-                  <span className="shrink-0 text-xs font-medium text-pink-300">View profile</span>
-                </Link>
+                    <div className="text-xs font-medium text-pink-300">View profile</div>
+                  </Link>
+                  <SafetyActions
+                    memberId={selectedId}
+                    memberName={selectedProfile?.name ?? 'this member'}
+                    context={selectedMessages
+                      .filter((m) => m.sender_id === selectedId)
+                      .slice(-5)
+                      .map((m) => m.body)
+                      .join('\n---\n')}
+                    onBlocked={() => handleBlocked(selectedId)}
+                    className="shrink-0"
+                  />
+                </div>
 
                 <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
                   {selectedMessages.length === 0 && (

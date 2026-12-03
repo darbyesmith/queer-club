@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { HEIGHT_OPTIONS } from '../lib/height'
 import { TagSelect } from '../components/TagSelect'
+import { BlockedMembers, DeleteAccount } from '../components/AccountSafety'
 import type { Profile } from '../types'
 
 const INTERESTED_IN_OPTIONS = [
@@ -462,6 +463,9 @@ export function ProfilePage() {
           {saving ? 'Saving…' : 'Save profile'}
         </button>
       </form>
+
+      <BlockedMembers />
+      <DeleteAccount />
     </div>
   )
 }

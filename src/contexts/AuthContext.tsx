@@ -111,7 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name } },
+      options: {
+        data: { name, age_confirmed: true, terms_accepted_at: new Date().toISOString() },
+      },
     })
     if (error) return { error: error.message, needsConfirmation: false }
 

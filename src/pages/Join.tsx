@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Logo } from '../components/Logo'
 
+const AGREE_ERROR = "Please confirm you're 18 or older and agree to the Terms and Privacy Policy."
+
 export function Join() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<'signup' | 'signin'>(
@@ -35,6 +37,7 @@ export function Join() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [agreed, setAgreed] = useState(false)
 
   const { signUpWithEmail, signInWithEmail, signInWithGoogle } = useAuth()
   const navigate = useNavigate()
@@ -44,6 +47,11 @@ export function Join() {
     e.preventDefault()
     setError(null)
     setInfo(null)
+
+    if (mode === 'signup' && !agreed) {
+      setError(AGREE_ERROR)
+      return
+    }
     setSubmitting(true)
 
     if (mode === 'signup') {
@@ -75,6 +83,10 @@ export function Join() {
 
   async function handleGoogle() {
     setError(null)
+    if (mode === 'signup' && !agreed) {
+      setError(AGREE_ERROR)
+      return
+    }
     const result = await signInWithGoogle(next)
     if (result) setError(result)
   }
@@ -92,12 +104,50 @@ export function Join() {
           : 'Sign in to browse and update your profile.'}
       </p>
 
+      {mode === 'signup' && (
+        <div className="mt-8 flex w-full items-start gap-3 text-left text-xs text-muted">
+          <input
+            type="checkbox"
+            id="agree"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0"
+          />
+          <span>
+            <label htmlFor="agree">I'm 18 or older and I agree to the </label>
+            <Link to="/terms" target="_blank" className="text-fg underline">
+              Terms & Guidelines
+            </Link>
+            <span> and </span>
+            <Link to="/privacy" target="_blank" className="text-fg underline">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </div>
+      )}
+
       <button
         onClick={handleGoogle}
-        className="card mt-8 w-full rounded-lg px-4 py-2.5 text-sm font-medium text-fg transition hover:border-white/20"
+        className={`card w-full rounded-lg px-4 py-2.5 text-sm font-medium text-fg transition hover:border-white/20 ${
+          mode === 'signup' ? 'mt-4' : 'mt-8'
+        }`}
       >
         Continue with Google
       </button>
+      {mode === 'signin' && (
+        <p className="mt-2 text-center text-xs text-muted">
+          New accounts are for adults 18+ and follow our{' '}
+          <Link to="/terms" target="_blank" className="underline">
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link to="/privacy" target="_blank" className="underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      )}
 
       <div className="my-5 flex w-full items-center gap-3 text-xs text-muted">
         <div className="h-px flex-1 bg-white/10" />

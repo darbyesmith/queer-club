@@ -8,6 +8,8 @@ import { ProfilePage } from './pages/Profile'
 import { Messages } from './pages/Messages'
 import { MemberProfile } from './pages/MemberProfile'
 import { Admin } from './pages/Admin'
+import { Privacy, Terms } from './pages/Legal'
+import { Footer } from './components/Footer'
 
 function App() {
   return (
@@ -16,6 +18,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/join" element={<Join />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/directory" element={<Directory />} />
         <Route path="/members/:id" element={<MemberProfile />} />
         <Route
@@ -43,6 +47,7 @@ function App() {
           }
         />
       </Routes>
+      <Footer />
     </div>
   )
 }

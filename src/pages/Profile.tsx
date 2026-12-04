@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { HEIGHT_OPTIONS } from '../lib/height'
 import { TagSelect } from '../components/TagSelect'
 import { BlockedMembers, DeleteAccount } from '../components/AccountSafety'
+import { AnalyticsPreference } from '../components/AnalyticsConsent'
 import type { Profile } from '../types'
 
 const INTERESTED_IN_OPTIONS = [
@@ -465,6 +466,7 @@ export function ProfilePage() {
       </form>
 
       <BlockedMembers />
+      <AnalyticsPreference />
       <DeleteAccount />
     </div>
   )

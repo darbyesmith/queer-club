@@ -13,6 +13,7 @@ A members-only community directory for queer people to find friends, dates, and 
 - **Directory:** search plus filters for country, city, age, height, relationship status, and interests (multi-select). Cards have swipeable photo carousels.
 - **Visibility rules enforced in the database:** a member's profile is only returned to viewers whose identity matches who the member is interested in, using Postgres row-level security rather than client-side hiding.
 - **Messaging:** direct messages between members, unread indicators, and favorited conversations pinned to the top.
+- **Analytics (optional):** Google Analytics 4 turns on when `VITE_GA_MEASUREMENT_ID` is set. It loads only after a visitor opts in, reports page paths only (member IDs are masked), and can be switched off later from My profile.
 - **Installable:** a web app manifest and icons let members add it to their home screen and open it like an app.
 - **Landing page:** an animated globe with one dot per city that has members, sized by member count. Tapping a dot shows the city and links to the directory filtered to it.
 

@@ -8,13 +8,11 @@ import { ProfilePage } from './pages/Profile'
 import { Messages } from './pages/Messages'
 import { MemberProfile } from './pages/MemberProfile'
 import { Admin } from './pages/Admin'
-import { AnalyticsConsent } from './components/AnalyticsConsent'
 
 function App() {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <AnalyticsConsent />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/join" element={<Join />} />

@@ -4,9 +4,6 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './contexts/AuthContext.tsx'
-import { initAnalytics } from './lib/analytics.ts'
-
-initAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { HEIGHT_OPTIONS } from '../lib/height'
 import { TagSelect } from '../components/TagSelect'
 import { BlockedMembers, DeleteAccount } from '../components/AccountSafety'
+import { formatInstagram } from '../lib/instagram'
 import type { Profile } from '../types'
 
 const INTERESTED_IN_OPTIONS = [
@@ -44,7 +45,7 @@ const emptyDraft = {
 }
 
 export function ProfilePage() {
-  const { user } = useAuth()
+  const { user, status, refreshAccess } = useAuth()
   const [draft, setDraft] = useState(emptyDraft)
   const [interestedIn, setInterestedIn] = useState<string[]>([])
   const [interests, setInterests] = useState<string[]>([])
@@ -176,8 +177,14 @@ export function ProfilePage() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
     if (!user) return
-    setSaving(true)
     setMessage(null)
+
+    const instagram = draft.social_handle.trim() ? formatInstagram(draft.social_handle) : null
+    if (draft.social_handle.trim() && !instagram) {
+      setMessage('That doesn’t look like an Instagram username or link. Try @yourname.')
+      return
+    }
+    setSaving(true)
 
     const { error } = await supabase.from('profiles').upsert({
       id: user.id,
@@ -192,7 +199,7 @@ export function ProfilePage() {
       neighborhood: draft.neighborhood.trim() || null,
       occupation: draft.occupation.trim() || null,
       languages: draft.languages.trim() || null,
-      social_handle: draft.social_handle.trim() || null,
+      social_handle: instagram,
       about: draft.about.trim() || null,
       interests: interests.length ? interests : null,
       photo_url: photos[0] || null,
@@ -201,7 +208,18 @@ export function ProfilePage() {
     })
 
     setSaving(false)
-    setMessage(error ? error.message : 'Profile saved.')
+    if (error) {
+      setMessage(error.message)
+      return
+    }
+    if (instagram) set('social_handle', instagram)
+    await refreshAccess()
+    const requestSent = status === 'pending' && photos.length > 0 && Boolean(instagram)
+    setMessage(
+      requestSent
+        ? 'Saved. Your request is in and we’ll review it soon.'
+        : 'Profile saved.'
+    )
   }
 
   if (loading) {
@@ -216,6 +234,23 @@ export function ProfilePage() {
           Directory
         </Link>
       </div>
+
+      {status === 'pending' && (
+        <div className="card mb-6 rounded-2xl border border-pink-500/30 p-5">
+          <p className="font-semibold">To request membership</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            <li className={photos.length > 0 ? 'text-fg' : 'text-muted'}>
+              {photos.length > 0 ? '✓' : '○'} Add at least one photo
+            </li>
+            <li className={formatInstagram(draft.social_handle) ? 'text-fg' : 'text-muted'}>
+              {formatInstagram(draft.social_handle) ? '✓' : '○'} Add your Instagram
+            </li>
+          </ul>
+          <p className="mt-2 text-xs text-muted">
+            Then tap Save profile. Everything else is optional, and you can fill it in any time.
+          </p>
+        </div>
+      )}
 
       <form onSubmit={handleSave} className="card glow rounded-2xl p-6">
         <span className="mb-2 block text-xs font-medium text-muted">Photos</span>
@@ -423,10 +458,10 @@ export function ProfilePage() {
         </div>
 
         <div className="mt-4">
-          <Field label="Social handle (Instagram, LinkedIn, etc.)">
+          <Field label="Instagram (required to join)">
             <input
               className="input"
-              placeholder="@you"
+              placeholder="@yourname or instagram.com/yourname"
               value={draft.social_handle}
               onChange={(e) => set('social_handle', e.target.value)}
             />

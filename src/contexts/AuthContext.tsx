@@ -14,6 +14,7 @@ interface AuthContextValue {
   loading: boolean
   status: MemberStatus | null
   isAdmin: boolean
+  profileComplete: boolean
   accessLoading: boolean
   refreshAccess: () => Promise<void>
   signUpWithEmail: (email: string, password: string, name: string) => Promise<SignUpResult>
@@ -45,16 +46,29 @@ async function ensureProfile(user: User) {
 interface Access {
   status: MemberStatus | null
   isAdmin: boolean
+  // A membership request needs at least one photo and an Instagram handle.
+  profileComplete: boolean
 }
 
 async function fetchAccess(userId: string): Promise<Access> {
   const { data } = await supabase
     .from('profiles')
-    .select('status,is_admin')
+    .select('status,is_admin,photos,photo_url,social_handle')
     .eq('id', userId)
     .maybeSingle()
-  const row = data as { status: MemberStatus; is_admin: boolean } | null
-  return { status: row?.status ?? null, isAdmin: row?.is_admin ?? false }
+  const row = data as {
+    status: MemberStatus
+    is_admin: boolean
+    photos: string[] | null
+    photo_url: string | null
+    social_handle: string | null
+  } | null
+  const hasPhoto = (row?.photos?.length ?? 0) > 0 || Boolean(row?.photo_url)
+  return {
+    status: row?.status ?? null,
+    isAdmin: row?.is_admin ?? false,
+    profileComplete: hasPhoto && Boolean(row?.social_handle?.trim()),
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -68,8 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accessLoading = userId !== null && loaded?.forUser !== userId
   const access: Access =
     userId !== null && loaded?.forUser === userId
-      ? { status: loaded.status, isAdmin: loaded.isAdmin }
-      : { status: null, isAdmin: false }
+      ? { status: loaded.status, isAdmin: loaded.isAdmin, profileComplete: loaded.profileComplete }
+      : { status: null, isAdmin: false, profileComplete: false }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -143,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     status: access.status,
     isAdmin: access.isAdmin,
+    profileComplete: access.profileComplete,
     accessLoading,
     refreshAccess,
     signUpWithEmail,

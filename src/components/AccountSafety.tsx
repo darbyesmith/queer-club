@@ -17,7 +17,7 @@ export function BlockedMembers() {
     if (!user) return
     supabase.rpc('my_blocked_members').then(({ data, error: rpcError }) => {
       if (rpcError) setError('Could not load your blocked members.')
-      setBlocked((data as BlockedMember[] | null) ?? [])
+      setBlocked(Array.isArray(data) ? (data as BlockedMember[]) : [])
     })
   }, [user])
 

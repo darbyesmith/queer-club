@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { instagramUrl } from '../lib/instagram'
 
 interface PendingMember {
   id: string
@@ -10,6 +11,7 @@ interface PendingMember {
   country: string | null
   about: string | null
   photo_url: string | null
+  social_handle: string | null
   created_at: string
 }
 
@@ -175,6 +177,18 @@ export function Admin() {
                 <p className="font-semibold">{m.name || '(no name yet)'}</p>
                 <p className="truncate text-sm text-muted">{m.email}</p>
                 {where && <p className="text-sm text-muted">{where}</p>}
+                {m.social_handle && (
+                  <p className="text-sm">
+                    <a
+                      href={instagramUrl(m.social_handle) ?? undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-pink-300 underline"
+                    >
+                      {m.social_handle}
+                    </a>
+                  </p>
+                )}
                 <p className="text-xs text-muted">
                   Signed up {new Date(m.created_at).toLocaleDateString()}
                 </p>

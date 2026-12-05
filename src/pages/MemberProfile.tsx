@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { formatHeight } from '../lib/height'
 import { PhotoCarousel } from '../components/PhotoCarousel'
+import { instagramUrl } from '../lib/instagram'
 import { SafetyActions } from '../components/SafetyActions'
 import type { Profile } from '../types'
 
@@ -91,7 +92,18 @@ export function MemberProfile() {
             {profile.social_handle && (
               <>
                 {(profile.height_in || profile.languages) && ' · '}
-                {profile.social_handle}
+                {instagramUrl(profile.social_handle) ? (
+                  <a
+                    href={instagramUrl(profile.social_handle)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-pink-300 underline"
+                  >
+                    {profile.social_handle}
+                  </a>
+                ) : (
+                  profile.social_handle
+                )}
               </>
             )}
           </p>

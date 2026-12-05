@@ -7,7 +7,7 @@ A members-only community directory for queer people to find friends, dates, and 
 ## Features
 
 - **Auth:** email/password and Google sign-in via Supabase Auth.
-- **Member approval:** new sign-ups start as pending and can only complete their profile. An admin page lets the owner approve or decline each one, and the database (not just the UI) blocks pending members from viewing profiles or sending messages.
+- **Member approval:** new sign-ups start as pending and can only complete their profile. A request only reaches the admin queue once it has at least one photo and an Instagram handle, so reviewers can check a real person; the database also refuses to approve an incomplete profile. An admin page lets the owner approve or decline each one, and the database (not just the UI) blocks pending members from viewing profiles or sending messages.
 - **Safety:** members can report and block each other. Blocks are enforced by row-level security in both directions (profiles and conversations disappear for both people), reports go to a private admin queue with an optional message excerpt, and anyone can permanently delete their account, photos and messages from their profile.
 - **Profiles:** up to 5 photos plus an optional video (Supabase Storage), demographics, and an interests picker where members can pick existing interests or create new ones.
 - **Directory:** search plus filters for country, city, age, height, relationship status, and interests (multi-select). Cards have swipeable photo carousels.
